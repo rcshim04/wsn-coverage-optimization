@@ -1,15 +1,3 @@
 .venv/
 __pycache__/
-*.pyc
-.pytest_cache/
-outputs/
-*.png
-*.pdf
 .DS_Store
-LEARNING_NOTES.md
-*.egg-info/
-build/
-dist/
-
-# Report figures are kept under version control
-!results/figures/*.png

@@ -13,12 +13,5 @@ dependencies = [
     "matplotlib>=3.8",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=8.0"]
-
 [tool.setuptools]
 packages = ["wsn"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q"

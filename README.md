@@ -39,7 +39,6 @@ python main.py --experiments nsweep alphasweep   # pick experiments
 python main.py --seeds 0 1 2                     # override the seeds
 python main.py --quick --experiments all         # smoke test with reduced iterations (NOT report parameters)
 python main.py --figures-only --out results      # re-plot from saved CSVs without re-running
-python -m pytest                                 # basic sanity checks of the model and solvers
 python scripts/verify_results.py results         # independent re-check of every saved layout
 ```
 
@@ -103,7 +102,6 @@ Choices the report does not fix, and how they are set:
 | [wsn/visualize.py](wsn/visualize.py) | Report figures (Figures 1–4, A1–A5) plus supplementary figures. |
 | [main.py](main.py) | Command-line interface. |
 | [scripts/verify_results.py](scripts/verify_results.py) | Independent verification of every saved layout. |
-| [tests/test_sanity.py](tests/test_sanity.py) | Basic checks: grid, no double counting, soft→hard as β grows, BFS/λ₂ behaviour, cost model, solver smoke test. |
 
 ## Outputs (`results/`)
 
