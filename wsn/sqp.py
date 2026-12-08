@@ -1,23 +1,16 @@
-"""Sequential Quadratic Programming with continuation (Sections 2.7 and 4.3; surrogates in Appendix A).
+"""Sequential Quadratic Programming with continuation for WSN placement.
 
-For each beta in the schedule, SciPy's SLSQP solves
+SciPy's SLSQP solves a smoothed version of the original problem using
+finite-difference gradients. Each continuation stage is initialized from
+the previous stage's solution.
 
-    min_S  J~(S, beta) = (1 - alpha) K~(S) - alpha C_bar(S, beta)
-    s.t.   lambda_2(S, beta) - eps >= 0       (smooth connectivity, r_c_eff)
-           B - K~_total(S)       >= 0          (smoothed budget)
-           x_min <= x_i <= x_max, y_min <= y_i <= y_max
+After each stage, the original objective and constraints are evaluated.
+The best feasible stage is returned, while the final stage and solver
+status are preserved for convergence analysis.
 
-with finite-difference gradients, warm-starting each stage from the previous
-stage's solution (even an infeasible one).
-
-Solution selection (Section 2.7): every stage end-point is scored with the ORIGINAL model
-(hard coverage, exact cost, BFS connectivity with r_c, bounds, budget). The
-reported solution is the feasible end-point with the highest original J; the
-final stage's layout and SLSQP status are recorded separately to assess
-convergence (report Figure A5).
-Satisfying the smoothed lambda_2 constraint is never taken as proof of
-connectivity: only the original-model check counts.
+See report Sections 2.7 and 4.3 and Appendix A.
 """
+
 
 from __future__ import annotations
 
