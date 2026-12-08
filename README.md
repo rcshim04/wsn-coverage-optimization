@@ -51,11 +51,16 @@ connectivity with r_c = 1.8 using separately written code: SciPy
 where no feasible solution was found, and prints feasibility, J mean/sd/range,
 and runtime per configuration over the seeds.
 
-`--workers` runs independent (N, α, b, method, seed) runs in parallel processes,
-each pinned to one BLAS thread. Each run records wall time (`time_sec`) and
-process CPU time (`cpu_sec`). Under parallel load, wall time can be inflated by
-waiting for a free core: in the full run, SQP at N=10 averaged 55 s wall vs 23 s
-CPU. Summaries, the console table, and the time figures therefore use **CPU time**.
+### Runtime Measurements
+
+Each optimization run records two timing metrics:
+
+- `time_sec`: Wall-clock execution time.
+- `cpu_sec`: Process CPU time consumed by the run.
+
+Experiments may run concurrently using `--workers`, which can affect wall-clock measurements due to resource contention. The per-configuration console summaries and generated runtime plots therefore use CPU time. The console also reports the total elapsed wall-clock time for the experiment batch.
+
+In the technical report, Table 2 reports wall-clock time, while Figure 2 shows CPU time and objective-function evaluations.
 
 ## Parameters (report Sections 3.1–3.3)
 
