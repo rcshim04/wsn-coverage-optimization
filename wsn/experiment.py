@@ -1,4 +1,5 @@
-"""Experiment runner (Section 3.3): baseline, N sweep, alpha sweep, budget sweep.
+"""Experiment runner (Section 3.3): baseline, N sweep, alpha sweep, budget sweep
+(b in {1.4, 1.5, 1.6, 1.8} at N=10, alpha=0.7).
 
 Each (N, alpha, b, method, seed) run is independent, so runs are distributed over
 worker processes. Every reported layout is re-scored with the ORIGINAL model in

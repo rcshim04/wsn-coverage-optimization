@@ -12,10 +12,10 @@ compared:
   the best feasible layout found.
 - **SQP**: SciPy `SLSQP` on a smooth reformulation (sigmoid/noisy-OR coverage,
   sigmoid-weighted Laplacian Fiedler value, smoothed distance cost), wrapped in a
-  β-continuation schedule. The reported solution is the best feasible
-  continuation stage (see [Solution selection](#solution-selection-and-penalties-revised)).
+  β-continuation schedule (surrogates defined in report Appendix A). The reported
+  solution is the best feasible continuation stage (see [Solution selection](#solution-selection-and-penalties)).
 
-The technical report (Sections 2–4) is the specification. Every final layout
+The technical report (Sections 2–4 and Appendix A) is the specification. Every final layout
 from either method is re-scored with the **original** model: hard coverage,
 exact cost, BFS connectivity with r_c, bounds, and budget. Only layouts that
 satisfy all three constraints are counted as feasible.
@@ -58,7 +58,7 @@ process CPU time (`cpu_sec`). Under parallel load, wall time can be inflated by
 waiting for a free core: in the full run, SQP at N=10 averaged 55 s wall vs 23 s
 CPU. Summaries, the console table, and the time figures therefore use **CPU time**.
 
-## Parameters (report Section 3)
+## Parameters (report Sections 3.1–3.3)
 
 All parameters are centralized in [wsn/config.py](wsn/config.py).
 
@@ -68,7 +68,7 @@ All parameters are centralized in [wsn/config.py](wsn/config.py).
 | Radii | r_s = r_c = 1.8 |
 | Sample grid P | 40 × 40 = 1600 points including the boundary (spacing 10/39) |
 | Cost k(s) | k0 + w_d κ_d ‖s − b‖ + w_t Σ_j a_j exp(−‖s − μ_j‖² / 2σ_j²) with k0 = 1, κ_d = 0.05, w_d = w_t = 1 |
-| Terrain regions (μ, a, σ) | ((2.5, 7.0), 0.8, 1.2), ((7.5, 7.0), 0.6, 1.5), ((6.0, 2.5), 0.7, 1.3) |
+| Terrain regions (μ, a, σ), Table 1 | ((2.5, 7.0), 0.8, 1.2), ((7.5, 7.0), 0.6, 1.5), ((6.0, 2.5), 0.7, 1.3) |
 | k_max | max over M of k(s) = 1.9644 (dense grid + L-BFGS-B polish; fixed for all runs) |
 | Normalized cost | K = K_total / (N k_max) |
 | Budget | B(N) = 1.8 N |
@@ -76,7 +76,7 @@ All parameters are centralized in [wsn/config.py](wsn/config.py).
 | PSO | 40 particles, 120 iterations, w = 0.7, c1 = c2 = 1.5, \|v\| ≤ 0.3 · width, γ = ρ = 2 |
 | PSO fitness | F = J − γ φ − ρ max(0, (K_total − B)/B) with φ = N − N_connected (number of disconnected sensors) |
 | SQP | β = (1, 3, 8, 20, 50), ≤ 200 SLSQP iterations per stage, finite-difference gradients, ftol 1e-7 |
-| SQP surrogates | λ₂(S, β) ≥ ε = 0.05 with r_c_eff = r_c − δ = 1.4; η = 0.01 in the smoothed distance cost |
+| SQP surrogates (Appendix A) | Sigmoid/noisy-OR coverage (A.1); λ₂(S, β) ≥ ε = 0.05 with r_c_eff = r_c − δ = 1.4 (A.2); η = 0.01 in the smoothed distance cost (A.3) |
 | Experiments | seeds 0–7; N ∈ {5, 10, 15, 20, 30} at α = 0.7; α ∈ {0, 0.25, 0.5, 0.7, 1} at N = 10 |
 | Budget sensitivity | B(N) = b N with b ∈ {1.4, 1.5, 1.6, 1.8} at N = 10, α = 0.7 (1.8 remains the baseline) |
 | Budget activity | `active` if unused budget ≤ 1e-6·B, `near` if ≤ 2% of B, otherwise `inactive` (or `violated`) |
@@ -100,7 +100,7 @@ Choices the report does not fix, and how they are set:
 | [wsn/pso.py](wsn/pso.py) | PSO with penalty fitness, φ = N − N_connected. It tracks the best feasible layout separately from gbest; the best feasible layout is the returned solution. |
 | [wsn/sqp.py](wsn/sqp.py) | SLSQP continuation. Records status, iterations, evaluation counts, λ₂, smoothed-constraint status, and an original-model evaluation for every stage. Returns the best feasible stage, with the final stage kept separately. |
 | [wsn/experiment.py](wsn/experiment.py) | Builds the experiment grid, runs (optionally in parallel), aggregates, and writes CSVs. |
-| [wsn/visualize.py](wsn/visualize.py) | All report figures. |
+| [wsn/visualize.py](wsn/visualize.py) | Report figures (Figures 1–4, A1–A5) plus supplementary figures. |
 | [main.py](main.py) | Command-line interface. |
 | [scripts/verify_results.py](scripts/verify_results.py) | Independent verification of every saved layout. |
 | [tests/test_sanity.py](tests/test_sanity.py) | Basic checks: grid, no double counting, soft→hard as β grows, BFS/λ₂ behaviour, cost model, solver smoke test. |
@@ -129,7 +129,20 @@ sweep), produced by `python main.py --experiments all --workers 8`.
 | `figures/feasibility.png` | Feasible and infeasible counts with violation types per swept parameter |
 | `figures/budget_sensitivity.png` | Coverage, J, and unused budget per run, plus feasibility rate, vs B = bN |
 
-### Solution selection and penalties (revised)
+### Figures used in the report
+
+| Report | File |
+| --- | --- |
+| Figure 1 | `layouts_baseline_best.png` |
+| Figure 2 | `time_vs_N.png` |
+| Figure 3 | `metrics_vs_alpha.png` |
+| Figure 4 | `budget_sensitivity.png` |
+| Figures A1–A4 | `layouts_N5_best.png`, `layouts_N15_best.png`, `layouts_N20_best.png`, `layouts_N30_best.png` |
+| Figure A5 | `sqp_selected_vs_final.png` |
+
+The other figures are supplementary.
+
+### Solution selection and penalties
 
 - **SQP: best feasible continuation stage.**
   - **Evaluation:** after each β stage, the stage end-point is evaluated with the

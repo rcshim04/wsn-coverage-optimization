@@ -1,6 +1,6 @@
 """Central configuration for the WSN coverage-cost optimization project.
 
-Every numerical parameter from Section 3 of the technical report lives here, so
+Every numerical parameter from Section 3 (3.1-3.3) of the technical report lives here, so
 experiments and sweeps override a single frozen dataclass instead of threading
 arguments through every module. Use ``Config.with_overrides(...)`` to get a
 modified copy (e.g. a different N or alpha).
@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Tuple
 
-# Synthetic terrain cost map (report Section 3.1, table): (mu_x, mu_y, a_j, sigma_j)
+# Synthetic terrain cost map (report Section 3.1, Table 1): (mu_x, mu_y, a_j, sigma_j)
 TERRAIN_REGIONS: Tuple[Tuple[float, float, float, float], ...] = (
     (2.5, 7.0, 0.8, 1.2),
     (7.5, 7.0, 0.6, 1.5),
@@ -44,7 +44,7 @@ class Config:
     w_t: float = 1.0  # weight on terrain cost
     terrain_regions: Tuple[Tuple[float, float, float, float], ...] = TERRAIN_REGIONS
     budget_per_sensor: float = 1.8
-    """Budget B(N) = budget_per_sensor * N."""
+    """Budget B(N) = budget_per_sensor * N (baseline B(N) = 1.8 N, Section 3.1)."""
 
     # ----- Objective (Section 2.6) -------------------------------------------
     alpha: float = 0.7
@@ -61,13 +61,13 @@ class Config:
     pso_gamma: float = 2.0  # connectivity penalty coefficient
     pso_rho: float = 2.0  # budget penalty coefficient
 
-    # ----- SQP / smooth reformulation (Sections 2.7, 3.2, 3.3) ---------------
+    # ----- SQP / smooth surrogates (Section 2.7, Appendix A, Sections 3.2-3.3) -
     beta_schedule: Tuple[float, ...] = (1.0, 3.0, 8.0, 20.0, 50.0)
     sqp_max_iter: int = 200  # per continuation stage
     sqp_ftol: float = 1e-7  # SLSQP stopping tolerance (not specified in report)
     lambda2_epsilon: float = 0.05  # epsilon in lambda_2(S, beta) >= epsilon
-    comm_margin_delta: float = 0.4  # delta: r_c_eff = r_c - delta = 1.4
-    eta: float = 0.01  # smoothing of ||s - b|| in the distance cost
+    comm_margin_delta: float = 0.4  # delta: r_c_eff = r_c - delta = 1.4 (Appendix A.2)
+    eta: float = 0.01  # smoothing of ||s - b|| in the distance cost (Appendix A.3)
 
     # ----- Experiments (Section 3.3) -----------------------------------------
     seeds: Tuple[int, ...] = tuple(range(8))

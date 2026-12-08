@@ -3,7 +3,7 @@
 Examples
 --------
     python main.py                                  # baseline only (N=10, alpha=0.7, seeds 0-7)
-    python main.py --experiments all --workers 8    # baseline + N sweep + alpha sweep
+    python main.py --experiments all --workers 8    # baseline + N, alpha and budget sweeps
     python main.py --quick                          # fast smoke run (reduced iterations)
     python main.py --experiments baseline nsweep budget --workers 8
     python main.py --figures-only --out results     # re-plot from saved CSVs

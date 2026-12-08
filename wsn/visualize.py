@@ -3,6 +3,15 @@
 Encoding conventions used across all figures:
   * PSO = blue, SQP = orange (fixed, never cycled).
   * Filled marker = feasible under the ORIGINAL model; hollow 'x' = infeasible.
+
+Figures that appear in the final technical report:
+  Figure 1   layouts_baseline_best.png   (baseline N=10, alpha=0.7)
+  Figure 2   time_vs_N.png               (CPU time vs N)
+  Figure 3   metrics_vs_alpha.png        (alpha sweep)
+  Figure 4   budget_sensitivity.png      (budget sweep b in {1.4, 1.5, 1.6, 1.8})
+  Figure A1-A4  layouts_N{5,15,20,30}_best.png
+  Figure A5  sqp_selected_vs_final.png
+The remaining figures are supplementary and are kept in results/figures/.
 """
 
 from __future__ import annotations

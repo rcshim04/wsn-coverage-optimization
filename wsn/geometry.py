@@ -1,7 +1,7 @@
 """Vectorized geometry: distances, coverage (hard + smooth), and connectivity.
 
 Hard ("original") functions are used by PSO and for all final validation.
-Smooth functions are only used inside SQP (Section 2.7).
+Smooth surrogates (report Appendix A) are only used inside SQP (Section 2.7).
 
 Conventions: ``sensors`` has shape (N, 2), ``points`` has shape (P, 2).
 """
@@ -33,7 +33,7 @@ def smooth_distances(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# Coverage (Section 2.2 hard, Section 2.7 smooth)
+# Coverage (Section 2.2 original, Appendix A.1 smooth)
 # ---------------------------------------------------------------------------
 def coverage_mask(sensors: np.ndarray, points: np.ndarray, rs: float) -> np.ndarray:
     """(P,) bool: point covered by at least one sensor (binary disk model)."""
@@ -63,7 +63,7 @@ def soft_coverage_ratio(
 
 
 # ---------------------------------------------------------------------------
-# Connectivity (Section 2.3 hard, Section 2.7 smooth)
+# Connectivity (Section 2.3 original, Appendix A.2 smooth)
 # ---------------------------------------------------------------------------
 def all_nodes(sensors: np.ndarray, base_station: np.ndarray) -> np.ndarray:
     """(N+1, 2) node array; the base station is the LAST node (index N)."""
@@ -111,13 +111,17 @@ def is_connected(sensors, base_station, rc: float) -> bool:
 
 
 def algebraic_connectivity(sensors, base_station, rc_eff: float, beta: float) -> float:
-    """Smooth Fiedler value lambda_2(S, beta) of the sigmoid-weighted graph.
+    """Smooth Fiedler value lambda_2(S, beta) of the sigmoid-weighted graph [6].
 
     w_ij = sigma(beta (r_c_eff - d_ij)), w_ii = 0, L = D - W, over the N
     sensors plus the base station. ``eigvalsh`` exploits symmetry (real,
     sorted eigenvalues). Note: lambda_2 is only differentiable where it is a
     simple eigenvalue; near multiplicity the finite-difference gradient can be
     inaccurate, which SLSQP tolerates but can slow convergence.
+
+    As noted in Appendix A.2, lambda_2 >= eps does not in general guarantee
+    connectivity of the original graph G(S, r_c); every solution is therefore
+    re-checked with the BFS in ``is_connected``.
     """
     nodes = all_nodes(sensors, base_station)
     w = expit(beta * (rc_eff - smooth_distances(nodes, nodes)))

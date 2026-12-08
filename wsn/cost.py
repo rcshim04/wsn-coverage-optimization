@@ -1,4 +1,4 @@
-"""Location-dependent deployment cost (Sections 2.5 and 2.7).
+"""Location-dependent deployment cost (Section 2.5; smoothing in Appendix A.3).
 
     k(s)   = k0 + w_d k_d(s) + w_t k_t(s)
     k_d(s) = kappa_d ||s - b||                       (original)

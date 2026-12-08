@@ -1,4 +1,4 @@
-"""Sequential Quadratic Programming with continuation (Sections 2.7 and 4.3).
+"""Sequential Quadratic Programming with continuation (Sections 2.7 and 4.3; surrogates in Appendix A).
 
 For each beta in the schedule, SciPy's SLSQP solves
 
@@ -10,10 +10,11 @@ For each beta in the schedule, SciPy's SLSQP solves
 with finite-difference gradients, warm-starting each stage from the previous
 stage's solution (even an infeasible one).
 
-Solution selection: every stage end-point is scored with the ORIGINAL model
+Solution selection (Section 2.7): every stage end-point is scored with the ORIGINAL model
 (hard coverage, exact cost, BFS connectivity with r_c, bounds, budget). The
 reported solution is the feasible end-point with the highest original J; the
-final stage's layout and SLSQP status are kept separately for diagnostics.
+final stage's layout and SLSQP status are recorded separately to assess
+convergence (report Figure A5).
 Satisfying the smoothed lambda_2 constraint is never taken as proof of
 connectivity: only the original-model check counts.
 """
