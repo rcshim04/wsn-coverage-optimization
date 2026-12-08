@@ -57,6 +57,7 @@ def connectivity_violation(ev: Evaluation) -> int:
 
 
 def penalized_fitness(problem: Problem, ev: Evaluation) -> float:
+    """F(S) = J - gamma*phi - rho*(relative budget overshoot), from original-model metrics."""
     cfg = problem.config
     phi = connectivity_violation(ev)
     budget_violation = max(0.0, (ev.cost_total - ev.budget) / ev.budget)
@@ -64,20 +65,24 @@ def penalized_fitness(problem: Problem, ev: Evaluation) -> float:
 
 
 def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
+    """Run PSO from one seed and return the best feasible layout (see module docstring)."""
     cfg = config or problem.config
     rng = np.random.default_rng(seed)
     n, n_part = problem.n_sensors, cfg.pso_swarm_size
     lower, upper = problem.lower, problem.upper
     vmax = cfg.pso_velocity_clamp_frac * cfg.region_width
 
+    # Random initial positions and velocities inside M.
     t0 = time.perf_counter()
     pos = rng.uniform(lower, upper, size=(n_part, 2 * n))
     vel = rng.uniform(-vmax, vmax, size=(n_part, 2 * n))
 
+    # Best feasible layout seen in ANY evaluation (separate from gbest).
     n_evals = 0
     best_feas_J, best_feas_x = -np.inf, None
 
     def evaluate_swarm(X):
+        """Score every particle; also update the best feasible layout."""
         nonlocal n_evals, best_feas_J, best_feas_x
         fits, evs = np.empty(len(X)), []
         for i, x in enumerate(X):
@@ -89,28 +94,35 @@ def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
         n_evals += len(X)
         return fits, evs
 
+    # Initial personal bests and global best g.
     fit, evs = evaluate_swarm(pos)
     pbest_x, pbest_f = pos.copy(), fit.copy()
     pbest_ev = list(evs)
     g = int(np.argmax(pbest_f))
 
+    # Per-iteration history for the convergence plots.
     hist = {"F": [], "J": [], "feasJ": [], "feasfrac": []}
 
     def log(evs_now):
+        """Record one history point: gbest F and J, best feasible J, feasible fraction."""
         hist["F"].append(float(pbest_f[g]))
         hist["J"].append(pbest_ev[g].objective)
         hist["feasJ"].append(best_feas_J if best_feas_x is not None else np.nan)
         hist["feasfrac"].append(float(np.mean([e.feasible for e in evs_now])))
 
     log(evs)
+
+    # Main loop.
     w, c1, c2 = cfg.pso_inertia, cfg.pso_cognitive, cfg.pso_social
     for _ in range(cfg.pso_iterations):
+        # Velocity and position update.
         r1 = rng.random(pos.shape)
         r2 = rng.random(pos.shape)
         vel = w * vel + c1 * r1 * (pbest_x - pos) + c2 * r2 * (pbest_x[g] - pos)
         vel = np.clip(vel, -vmax, vmax)
         pos = np.clip(pos + vel, lower, upper)  # boundary constraint by clipping
 
+        # Evaluate, then update personal and global bests.
         fit, evs = evaluate_swarm(pos)
         improved = fit > pbest_f
         pbest_x[improved] = pos[improved]
@@ -120,6 +132,7 @@ def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
         g = int(np.argmax(pbest_f))
         log(evs)
 
+    # Return the best feasible layout, or gbest if nothing feasible was found.
     elapsed = time.perf_counter() - t0
     gbest_layout = pbest_x[g].reshape(n, 2)
     found = best_feas_x is not None

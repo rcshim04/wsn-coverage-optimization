@@ -96,6 +96,7 @@ class SQPResult:
 
 
 def smooth_objective(problem: Problem, S: np.ndarray, beta: float) -> float:
+    """Smoothed objective J~(S, beta) = (1 - alpha) K~ - alpha C_bar (minimized)."""
     cfg = problem.config
     K = total_cost(S, cfg, smooth=True) / (problem.n_sensors * problem.k_max)
     C = soft_coverage_ratio(S, problem.points, cfg.sensing_radius, beta)
@@ -103,6 +104,7 @@ def smooth_objective(problem: Problem, S: np.ndarray, beta: float) -> float:
 
 
 def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQPResult:
+    """Run the beta-continuation SLSQP from one seed (see module docstring)."""
     cfg = problem.config
     n = problem.n_sensors
     if x0 is None:
@@ -112,6 +114,7 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
     base, rc_eff, eps = problem.base_station, cfg.comm_radius_eff, cfg.lambda2_epsilon
     budget = cfg.budget
 
+    # Evaluation counters and per-iteration history.
     counters = {"obj": 0, "con": 0}
     hist_stage, hist_sJ, hist_J, hist_feas = [], [], [], []
     stages: List[StageInfo] = []
@@ -119,6 +122,7 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
     aborted = ""
     t0 = time.perf_counter()
     for k, beta in enumerate(cfg.beta_schedule):
+        # Objective and constraints for this beta (default args pin beta and k).
         def fun(v, beta=beta):
             counters["obj"] += 1
             return smooth_objective(problem, v.reshape(n, 2), beta)
@@ -139,6 +143,7 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
             hist_J.append(ev.objective)
             hist_feas.append(ev.feasible)
 
+        # Solve this stage, warm-started from the previous stage.
         obj0, con0 = counters["obj"], counters["con"]
         record(x)
         res = minimize(
@@ -148,12 +153,16 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
             options={"maxiter": cfg.sqp_max_iter, "ftol": cfg.sqp_ftol},
             callback=record,
         )
+
         if not np.all(np.isfinite(res.x)):
             # Numerical failure: continuing from a non-finite point is impossible.
             aborted = f"non-finite iterate at beta={beta:g} ({res.message})"
             break
+
         # SLSQP can step marginally outside bounds; project back (<= ~1e-12).
         x = np.clip(res.x, problem.lower, problem.upper)
+
+        # Record the stage: smoothed values plus the original-model evaluation.
         S = x.reshape(n, 2)
         lam2 = algebraic_connectivity(S, base, rc_eff, beta)
         smooth_cost = total_cost(S, cfg, smooth=True)
@@ -169,6 +178,7 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
             eval=evaluate(problem, S),  # ORIGINAL model; this decides feasibility
             layout=S.copy(),
         ))
+
         # The next stage always warm-starts from this stage's result, feasible or not.
 
     if not stages:
