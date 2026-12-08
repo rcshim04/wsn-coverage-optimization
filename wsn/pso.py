@@ -1,20 +1,16 @@
-"""Hand-written Particle Swarm Optimization (Sections 2.8 and 4.2).
+"""Particle Swarm Optimization for WSN sensor placement.
 
-Each particle is a full layout flattened to [x1, y1, ..., xN, yN] (2N dims).
-Fitness uses the ORIGINAL coverage and cost functions plus penalties:
+Each particle represents a complete sensor configuration. PSO evaluates the
+original coverage and cost objectives, using penalties for connectivity and
+budget violations.
 
-    F(S) = J(S) - gamma * phi(S) - rho * max(0, (K_total(S) - B) / B)
-    phi(S) = N - N_connected(S)      (number of disconnected sensors)
+The best feasible configuration is tracked separately from the highest-fitness
+particle. If no feasible configuration is found, the highest-fitness layout
+is returned and marked infeasible.
 
-Updates (standard inertia-weight PSO):
-    v <- w v + c1 r1 (pbest - x) + c2 r2 (gbest - x),  |v_d| <= vmax
-    x <- clip(x + v, M)
-
-Because penalties do not guarantee feasibility, the best FEASIBLE layout seen
-in any evaluation is stored separately from the best-fitness (gbest) layout.
-The returned solution is the best feasible one; if none was ever found the
-gbest layout is returned and flagged ``found_feasible = False``.
+See report Sections 2.8 and 4.2.
 """
+
 
 from __future__ import annotations
 
