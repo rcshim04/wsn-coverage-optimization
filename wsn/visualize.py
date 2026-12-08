@@ -26,6 +26,7 @@ from .problem import build_problem  # noqa: E402
 COLORS = {"PSO": "#257de0", "SQP": "#f47230"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e3e3e3"
 INFEAS = "#ec4647"
+COST_CMAP = "RdYlGn_r"  # deployment cost: green = cheap, red = expensive
 
 plt.rcParams.update({
     "figure.dpi": 100, "savefig.dpi": 200, "savefig.bbox": "tight",
@@ -63,7 +64,7 @@ def plot_cost_map(cfg: Config, path: str):
     problem = build_problem(cfg)
     gx, gy, k = _cost_grid(cfg)
     fig, ax = plt.subplots(figsize=(5.2, 4.4))
-    im = ax.contourf(gx, gy, k, levels=20, cmap="Oranges")
+    im = ax.contourf(gx, gy, k, levels=20, cmap=COST_CMAP)
     ax.contour(gx, gy, k, levels=10, colors="white", linewidths=0.4, alpha=0.6)
     cb = fig.colorbar(im, ax=ax, shrink=0.9)
     cb.set_label("installation cost k(s)  [cost units]")
@@ -90,7 +91,7 @@ def draw_layout(ax, cfg: Config, layout: np.ndarray, title: str, show_cost=True)
     S = np.asarray(layout, float)
     if show_cost:
         gx, gy, k = _cost_grid(cfg, 101)
-        ax.contourf(gx, gy, k, levels=12, cmap="Oranges", alpha=0.35)
+        ax.contourf(gx, gy, k, levels=12, cmap=COST_CMAP, alpha=0.35)
     mask = coverage_mask(S, problem.points, cfg.sensing_radius)
     P = problem.points
     ax.scatter(P[~mask, 0], P[~mask, 1], s=1.2, c="#9a9a9a", lw=0, zorder=1)
