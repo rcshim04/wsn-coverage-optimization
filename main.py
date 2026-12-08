@@ -67,7 +67,6 @@ def main(argv=None):
     experiments = ALL if "all" in a.experiments else tuple(a.experiments)
     fig_dir = os.path.join(a.out, "figures")
 
-    # Reload saved results, or run the experiments and save them.
     if a.figures_only:
         res = {k: read_csv(os.path.join(a.out, f"{f}.csv")) for k, f in
                [("runs", "runs"), ("history", "history"),
@@ -92,7 +91,6 @@ def main(argv=None):
             print("wrote", pth)
         print(f"experiments finished in {time.perf_counter() - t0:.1f}s")
 
-    # Console summary table and all figures.
     print_summary(res["summary"])
     for pth in make_all_figures(cfg, res, fig_dir):
         print("wrote", pth)

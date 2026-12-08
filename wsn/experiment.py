@@ -86,7 +86,6 @@ def run_single(task) -> Dict:
     cfg = base_cfg.with_overrides(n_sensors=n, alpha=alpha, budget_per_sensor=b)
     problem = build_problem(cfg)
 
-    # Columns that identify this run in every output table.
     key = {"method": method, "N": n, "alpha": alpha, "budget_per_sensor": b, "seed": seed}
     extra_positions = []
 
@@ -112,7 +111,6 @@ def run_single(task) -> Dict:
             "pso_gbest_n_disconnected": g.n_disconnected,
         }
 
-        # One history row per PSO iteration (SQP-only columns left blank).
         history = [
             {**key, "step": i, "stage": "", "best_fitness": f, "objective": j,
              "best_feasible_objective": fj, "feasible_fraction": ff, "smooth_objective": "",
@@ -150,7 +148,6 @@ def run_single(task) -> Dict:
             **_eval_cols(fin.eval, cfg, prefix="sqp_final_"),
         }
 
-        # One history row per SLSQP iteration (PSO-only columns left blank).
         history = [
             {**key, "step": i, "stage": st, "best_fitness": "", "objective": j,
              "best_feasible_objective": "", "feasible_fraction": "",
@@ -159,7 +156,6 @@ def run_single(task) -> Dict:
                 res.hist_stage, res.hist_smooth_objective, res.hist_objective, res.hist_feasible))
         ]
 
-        # One row per beta stage, for sqp_stages.csv.
         stages = [
             {**key, "stage": k, "beta": s.beta, "selected": k == res.selected_stage,
              "success": s.success, "status_code": s.status, "message": s.message,
@@ -175,8 +171,6 @@ def run_single(task) -> Dict:
                            for i, (x, y) in enumerate(res.final_layout)]
 
     cpu = time.process_time() - cpu0
-
-    # ----- Re-score the reported layout with the original model -------------
     ev = evaluate(problem, layout)
     run = {
         **key,
@@ -224,7 +218,6 @@ def run_experiments(cfg: Config, experiments: Iterable[str], workers: int = 1,
                   f"C={r['coverage']:.3f}  feasible={r['feasible']!s:<5}  t={r['time_sec']:.1f}s",
                   flush=True)
 
-    # Serial or parallel execution.
     if workers <= 1:
         for i, t in enumerate(tasks, 1):
             collect(run_single(t), i)
@@ -258,7 +251,6 @@ def _stats(values, prefix):
 def summarize(runs: List[Dict]) -> List[Dict]:
     """Per (method, N, alpha, b). Objective/coverage/cost stats use FEASIBLE runs only;
     ``*_all`` columns include infeasible runs and are labelled as such."""
-    # Group runs by configuration (all seeds together).
     groups: Dict[tuple, List[Dict]] = {}
     for r in runs:
         groups.setdefault((r["method"], r["N"], r["alpha"], r.get("budget_per_sensor", 1.8)),
@@ -269,7 +261,6 @@ def summarize(runs: List[Dict]) -> List[Dict]:
         feas = [r for r in rs if r["feasible"]]
         bs = Counter(r["budget_status"] for r in rs)
 
-        # Feasibility and violation counts.
         row = {"method": m, "N": n, "alpha": a, "budget_per_sensor": b, "budget": rs[0]["budget"],
                "n_runs": len(rs), "n_feasible": len(feas),
                "feasibility_rate": len(feas) / len(rs),
@@ -290,7 +281,6 @@ def summarize(runs: List[Dict]) -> List[Dict]:
             row.update(_stats([r["sqp_final_objective"] for r in rs if r["sqp_final_feasible"]],
                               "sqp_final_objective_feas"))
 
-        # Solution quality (feasible runs only).
         row.update(_stats([r["objective"] for r in feas], "objective_feas"))
         row.update(_stats([r["coverage"] for r in feas], "coverage_feas"))
         row.update(_stats([r["cost_norm"] for r in feas], "cost_norm_feas"))

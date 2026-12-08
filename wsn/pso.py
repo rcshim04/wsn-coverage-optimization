@@ -68,7 +68,6 @@ def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
     lower, upper = problem.lower, problem.upper
     vmax = cfg.pso_velocity_clamp_frac * cfg.region_width
 
-    # Random initial positions and velocities inside M.
     t0 = time.perf_counter()
     pos = rng.uniform(lower, upper, size=(n_part, 2 * n))
     vel = rng.uniform(-vmax, vmax, size=(n_part, 2 * n))
@@ -90,7 +89,6 @@ def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
         n_evals += len(X)
         return fits, evs
 
-    # Initial personal bests and global best g.
     fit, evs = evaluate_swarm(pos)
     pbest_x, pbest_f = pos.copy(), fit.copy()
     pbest_ev = list(evs)
@@ -108,17 +106,14 @@ def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
 
     log(evs)
 
-    # Main loop.
     w, c1, c2 = cfg.pso_inertia, cfg.pso_cognitive, cfg.pso_social
     for _ in range(cfg.pso_iterations):
-        # Velocity and position update.
         r1 = rng.random(pos.shape)
         r2 = rng.random(pos.shape)
         vel = w * vel + c1 * r1 * (pbest_x - pos) + c2 * r2 * (pbest_x[g] - pos)
         vel = np.clip(vel, -vmax, vmax)
         pos = np.clip(pos + vel, lower, upper)  # boundary constraint by clipping
 
-        # Evaluate, then update personal and global bests.
         fit, evs = evaluate_swarm(pos)
         improved = fit > pbest_f
         pbest_x[improved] = pos[improved]
@@ -128,7 +123,6 @@ def run_pso(problem: Problem, seed: int, config=None) -> PSOResult:
         g = int(np.argmax(pbest_f))
         log(evs)
 
-    # Return the best feasible layout, or gbest if nothing feasible was found.
     elapsed = time.perf_counter() - t0
     gbest_layout = pbest_x[g].reshape(n, 2)
     found = best_feas_x is not None

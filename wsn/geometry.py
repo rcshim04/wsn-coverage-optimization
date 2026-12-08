@@ -57,9 +57,9 @@ def soft_coverage_ratio(
     exactly, without the cancellation of computing 1 - g when g ~ 1. The
     product over sensors is then a sum of logs (no underflow for large N).
     """
-    z = beta * (rs - smooth_distances(sensors, points))  # (N, P)
-    log_not_covered = np.sum(log_expit(-z), axis=0)  # log prod_i (1 - g_ip)
-    return float(np.mean(-np.expm1(log_not_covered)))  # 1 - exp(.)
+    z = beta * (rs - smooth_distances(sensors, points))
+    log_not_covered = np.sum(log_expit(-z), axis=0)
+    return float(np.mean(-np.expm1(log_not_covered)))
 
 
 # ---------------------------------------------------------------------------

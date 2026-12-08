@@ -76,7 +76,6 @@ class Config:
     budget_values: Tuple[float, ...] = (1.4, 1.5, 1.6, 1.8)
     """Budget sensitivity: B(N) = b N for each b (at the baseline N and alpha)."""
 
-    # Budget-activity classification of a solution (unused budget = B - K_total):
     budget_active_tol: float = 1e-6  # unused / B <= this  -> "active" (on the bound)
     budget_near_tol: float = 0.02  # unused / B <= this -> "near" (within 2% of B)
 

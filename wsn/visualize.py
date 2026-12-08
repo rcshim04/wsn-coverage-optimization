@@ -9,8 +9,8 @@ Figures that appear in the final technical report:
   Figure 2   time_vs_N.png               (CPU time vs N)
   Figure 3   metrics_vs_alpha.png        (alpha sweep)
   Figure 4   budget_sensitivity.png      (budget sweep b in {1.4, 1.5, 1.6, 1.8})
-  Figure A1-A4  layouts_N{5,15,20,30}_best.png
-  Figure A5  sqp_selected_vs_final.png
+  Figure B1-B4  layouts_N{5,15,20,30}_best.png
+  Figure B5  sqp_selected_vs_final.png
 The remaining figures are supplementary and are kept in results/figures/.
 """
 
@@ -77,14 +77,12 @@ def plot_cost_map(cfg: Config, path: str):
     problem = build_problem(cfg)
     gx, gy, k = _cost_grid(cfg)
 
-    # Filled cost contours with a colour bar.
     fig, ax = plt.subplots(figsize=(5.2, 4.4))
     im = ax.contourf(gx, gy, k, levels=20, cmap=COST_CMAP)
     ax.contour(gx, gy, k, levels=10, colors="white", linewidths=0.4, alpha=0.6)
     cb = fig.colorbar(im, ax=ax, shrink=0.9)
     cb.set_label("installation cost k(s)  [cost units]")
 
-    # Terrain region centres and the base station.
     for j, (mx, my, a, s) in enumerate(cfg.terrain_regions, 1):
         ax.plot(mx, my, "+", color=TEXT, ms=8, mew=1.2,
                 label="terrain region centre μ_j" if j == 1 else None)
@@ -94,7 +92,6 @@ def plot_cost_map(cfg: Config, path: str):
     ax.annotate("base station b", cfg.base_station, xytext=(8, -12),
                 textcoords="offset points", fontsize=8)
 
-    # Location of the maximum cost k_max.
     imax = np.unravel_index(np.argmax(k), k.shape)
     ax.set_title(f"Synthetic deployment cost map  (k_max = {problem.k_max:.3f}, "
                  f"k(b) = {sensor_costs(problem.base_station[None], cfg)[0]:.3f})")
@@ -115,13 +112,11 @@ def draw_layout(ax, cfg: Config, layout: np.ndarray, title: str, show_cost=True)
         gx, gy, k = _cost_grid(cfg, 101)
         ax.contourf(gx, gy, k, levels=12, cmap=COST_CMAP, alpha=0.35)
 
-    # Sample points: grey = uncovered, blue = covered.
     mask = coverage_mask(S, problem.points, cfg.sensing_radius)
     P = problem.points
     ax.scatter(P[~mask, 0], P[~mask, 1], s=1.2, c="#9a9a9a", lw=0, zorder=1)
     ax.scatter(P[mask, 0], P[mask, 1], s=1.2, c="#257de0", lw=0, zorder=1)
 
-    # Sensing disks and communication links.
     for s in S:
         ax.add_patch(Circle(s, cfg.sensing_radius, fill=False, ec="#257de0", lw=0.8, alpha=0.7))
     nodes = np.vstack([S, problem.base_station])
@@ -154,7 +149,7 @@ def _layout_title(r):
 
 
 def plot_layout_pair(cfg: Config, runs, positions, picks: Dict[str, Dict], path: str, suptitle):
-    """Side-by-side layouts, one panel per method (Figure 1, Figures A1-A4)."""
+    """Side-by-side layouts, one panel per method (Figure 1, Figures B1-B4)."""
     fig, axes = plt.subplots(1, len(picks), figsize=(5.0 * len(picks), 5.4))
     for ax, (method, r) in zip(np.atleast_1d(axes), picks.items()):
         pos = _sel(positions, method=method, N=r["N"], alpha=float(r["alpha"]), seed=r["seed"])
@@ -213,7 +208,6 @@ def plot_convergence(runs, history, stages, n, alpha, path):
     ax.plot(it, J, color=TEXT, lw=1.2, label="J(S) original")
     ax.scatter(it[~feas], J[~feas], s=8, c=INFEAS, zorder=3, label="infeasible (original)")
 
-    # Vertical lines where each beta stage starts.
     st = np.array([x["stage"] for x in h])
     betas = [x["beta"] for x in _sel(stages, method="SQP", N=n, alpha=alpha, seed=s0)]
     for k in range(len(betas)):
@@ -240,7 +234,6 @@ def plot_convergence(runs, history, stages, n, alpha, path):
         ax.scatter(k[sel], J[sel], s=110, facecolors="none", edgecolors=TEXT, lw=1.2, zorder=4)
 
     ax.set_xticks(range(len(betas)), [f"{b:g}" for b in betas])
-    # Legend-only entries.
     ax.scatter([], [], color=COLORS["SQP"], label="feasible")
     ax.scatter([], [], marker="x", color=INFEAS, label="infeasible")
     ax.scatter([], [], s=110, facecolors="none", edgecolors=TEXT, lw=1.2,
@@ -337,7 +330,6 @@ def plot_metrics_vs_param(summary, runs, param, fixed, path, xlabel):
     d = _by_param(summary, param, fixed)
     fig, axes = plt.subplots(1, 4, figsize=(15, 3.6))
 
-    # Panels 1-3: mean +- sd over feasible runs.
     specs = [("objective_feas", "objective J (feasible runs)"), ("coverage_feas", "coverage C (feasible runs)"),
              ("cost_norm_feas", "normalized cost K (feasible runs)")]
     for ax, (key, title) in zip(axes, specs):
@@ -348,7 +340,6 @@ def plot_metrics_vs_param(summary, runs, param, fixed, path, xlabel):
             ax.errorbar(x, y, yerr=e, color=COLORS[m], marker="o", ms=5, capsize=3, label=m)
         ax.set_title(title), ax.set_xlabel(xlabel)
 
-    # Panel 4: feasibility rate.
     ax = axes[3]
     for m, rows in d.items():
         x = [r[param] for r in rows]
@@ -442,7 +433,6 @@ def plot_budget_sensitivity(runs, summary, n, alpha, path):
     fig, axes = plt.subplots(1, 4, figsize=(15, 3.8))
     rng = np.random.default_rng(0)
 
-    # Panels 1-3: per-run points, PSO left / SQP right at each budget.
     for ax, (key, title) in zip(axes[:3], [("coverage", "coverage C(S)"), ("objective", "objective J(S)"),
                                            ("unused_budget", "unused budget B − K_total")]):
         for k, m in enumerate(("PSO", "SQP")):
@@ -463,7 +453,6 @@ def plot_budget_sensitivity(runs, summary, n, alpha, path):
     axes[2].axhline(0, color=TEXT2, lw=1, ls=(0, (3, 2)))
     axes[2].text(len(bvals) - 0.5, 0, "budget bound", fontsize=7, color=TEXT2, ha="right", va="bottom")
 
-    # Panel 4: feasibility rate.
     ax = axes[3]
     for m in ("PSO", "SQP"):
         srows = sorted([r for r in _sel(summary, method=m, N=n, alpha=alpha)],
@@ -564,7 +553,7 @@ def make_all_figures(cfg: Config, results: Dict[str, List[Dict]], fig_dir: str) 
         paths.append(plot_metrics_vs_param(summ, runs, "N", {"alpha": a0}, os.path.join(fig_dir, "metrics_vs_N.png"),
                                            "number of sensors N"))
 
-        # Layouts for the other N values (Figures A1-A4; baseline N is plotted above).
+        # Layouts for the other N values (Figures B1-B4; baseline N is plotted above).
         for n in ns:
             if n == n0:
                 continue

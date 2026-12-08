@@ -107,7 +107,6 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
     base, rc_eff, eps = problem.base_station, cfg.comm_radius_eff, cfg.lambda2_epsilon
     budget = cfg.budget
 
-    # Evaluation counters and per-iteration history.
     counters = {"obj": 0, "con": 0}
     hist_stage, hist_sJ, hist_J, hist_feas = [], [], [], []
     stages: List[StageInfo] = []
@@ -136,7 +135,6 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
             hist_J.append(ev.objective)
             hist_feas.append(ev.feasible)
 
-        # Solve this stage, warm-started from the previous stage.
         obj0, con0 = counters["obj"], counters["con"]
         record(x)
         res = minimize(
@@ -155,7 +153,6 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
         # SLSQP can step marginally outside bounds; project back (<= ~1e-12).
         x = np.clip(res.x, problem.lower, problem.upper)
 
-        # Record the stage: smoothed values plus the original-model evaluation.
         S = x.reshape(n, 2)
         lam2 = algebraic_connectivity(S, base, rc_eff, beta)
         smooth_cost = total_cost(S, cfg, smooth=True)
@@ -172,12 +169,9 @@ def run_sqp(problem: Problem, seed: int, x0: Optional[np.ndarray] = None) -> SQP
             layout=S.copy(),
         ))
 
-        # The next stage always warm-starts from this stage's result, feasible or not.
-
     if not stages:
         raise RuntimeError(f"SQP produced no usable stage: {aborted}")
 
-    # Report the feasible (original model) stage end-point with the highest original J.
     feasible = [k for k, st in enumerate(stages) if st.eval.feasible]
     selected = max(feasible, key=lambda k: stages[k].eval.objective) if feasible else None
     final_layout = stages[-1].layout
