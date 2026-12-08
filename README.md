@@ -99,7 +99,7 @@ Choices the report does not fix, and how they are set:
 | [wsn/pso.py](wsn/pso.py) | PSO with penalty fitness, φ = N − N_connected. It tracks the best feasible layout separately from gbest; the best feasible layout is the returned solution. |
 | [wsn/sqp.py](wsn/sqp.py) | SLSQP continuation. Records status, iterations, evaluation counts, λ₂, smoothed-constraint status, and an original-model evaluation for every stage. Returns the best feasible stage, with the final stage kept separately. |
 | [wsn/experiment.py](wsn/experiment.py) | Builds the experiment grid, runs (optionally in parallel), aggregates, and writes CSVs. |
-| [wsn/visualize.py](wsn/visualize.py) | Report figures (Figures 1–4, A1–A5) plus supplementary figures. |
+| [wsn/visualize.py](wsn/visualize.py) | Report figures (Figures 1–4, B1–B5) plus supplementary figures. |
 | [main.py](main.py) | Command-line interface. |
 | [scripts/verify_results.py](scripts/verify_results.py) | Independent verification of every saved layout. |
 
@@ -135,8 +135,8 @@ sweep), produced by `python main.py --experiments all --workers 8`.
 | Figure 2 | `time_vs_N.png` |
 | Figure 3 | `metrics_vs_alpha.png` |
 | Figure 4 | `budget_sensitivity.png` |
-| Figures A1–A4 | `layouts_N5_best.png`, `layouts_N15_best.png`, `layouts_N20_best.png`, `layouts_N30_best.png` |
-| Figure A5 | `sqp_selected_vs_final.png` |
+| Figures B1–B4 | `layouts_N5_best.png`, `layouts_N15_best.png`, `layouts_N20_best.png`, `layouts_N30_best.png` |
+| Figure B5 | `sqp_selected_vs_final.png` |
 
 The other figures are supplementary.
 
